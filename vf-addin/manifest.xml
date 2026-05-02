@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <Id>f7a3c2e1-84b5-4d90-bc12-ae3456789012</Id>
+  <Version>1.0.0</Version>
+  <ProviderName>Mahmoud Hasan</ProviderName>
+  <DefaultLocale>ar-EG</DefaultLocale>
+
+  <DisplayName DefaultValue="Variable Font Inspector"/>
+  <Description DefaultValue="ارفع أي فونت واستعرض أوزانه وطبّقه على الشريحة مباشرة"/>
+
+  <IconUrl DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/assets/icon-80.png"/>
+  <SupportUrl DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector"/>
+
+  <AppDomains>
+    <AppDomain>https://mahmoud-hasan123.github.io</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/taskpane.html"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="VFI.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="VFI.Button">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VFI.Taskpane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/assets/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/assets/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://mahmoud-hasan123.github.io/vf-font-inspector/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="Variable Font Inspector"/>
+        <bt:String id="Group.Label" DefaultValue="Font Tools"/>
+        <bt:String id="Button.Label" DefaultValue="Font Inspector"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="ارفع أي فونت واستعرض أوزانه وطبّقه مباشرة على الشريحة"/>
+        <bt:String id="Button.Tip" DefaultValue="افتح أداة Variable Font Inspector"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+
+</OfficeApp>

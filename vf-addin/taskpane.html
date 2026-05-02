@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Variable Font Inspector</title>
+<script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;color:#1a1a1a;background:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+.hd{padding:10px 13px;border-bottom:1px solid #ebebeb;background:#fafafa;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hd-logo{width:22px;height:22px;background:#c0392b;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.hd-title{font-size:13px;font-weight:600}
+
+.body{flex:1;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:13px}
+
+.lbl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#999;margin-bottom:5px}
+
+.dropzone{border:1.5px dashed #d5d5d5;border-radius:8px;padding:24px 14px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:border-color .15s,background .15s;text-align:center}
+.dropzone:hover,.dropzone.over{border-color:#c0392b;background:#fdf5f5}
+.dz-icon{width:36px;height:36px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.dz-icon svg{width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.5}
+.dz-main{font-size:13px;font-weight:600;color:#333}
+.dz-sub{font-size:11px;color:#aaa}
+
+.card{background:#fff;border:1px solid #ebebeb;border-radius:8px;padding:12px 13px;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.font-name{font-size:14px;font-weight:700;color:#1a1a1a;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.badge-var{background:#fde8e8;color:#c0392b}
+.badge-static{background:#f0f0f0;color:#888}
+
+.divider{height:1px;background:#f0f0f0}
+
+.axis-row{display:flex;flex-direction:column;gap:4px}
+.axis-head{display:flex;align-items:center;justify-content:space-between}
+.axis-tag{font-family:'Cascadia Code',Consolas,monospace;font-size:11px;font-weight:700;color:#555}
+.axis-right{display:flex;align-items:center;gap:7px}
+.axis-range{font-size:10px;color:#bbb}
+.axis-val{font-size:12px;font-weight:700;color:#c0392b;min-width:32px;text-align:left;direction:ltr}
+input[type=range]{width:100%;accent-color:#c0392b;cursor:pointer;height:4px}
+
+.preview-box{background:#f7f7f7;border-radius:6px;padding:14px;min-height:72px;display:flex;align-items:center;justify-content:center}
+.preview-input{background:transparent;border:none;outline:none;font-size:28px;line-height:1.25;color:#1a1a1a;text-align:center;width:100%;direction:ltr}
+
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+.wchip{padding:7px 4px;border-radius:6px;border:1px solid #ebebeb;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:border-color .12s,background .12s;background:#fff}
+.wchip:hover{border-color:#c0392b}
+.wchip.on{border-color:#c0392b;background:#fdf5f5}
+.wc-aa{font-size:15px;color:#1a1a1a}
+.wc-name{font-size:9px;color:#aaa;font-weight:600;letter-spacing:.02em}
+.wc-num{font-size:9px;color:#ccc}
+
+.status{padding:5px 13px;font-size:11px;color:#aaa;border-top:1px solid #f5f5f5;background:#fafafa;min-height:26px;display:flex;align-items:center;flex-shrink:0;transition:color .2s}
+.status.ok{color:#27ae60}
+.status.err{color:#c0392b}
+.status.busy{color:#e67e22}
+
+.ft{padding:9px 13px;border-top:1px solid #ebebeb;display:flex;gap:7px;flex-shrink:0}
+.btn{flex:1;padding:8px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #ddd;background:#fff;color:#444;transition:background .12s}
+.btn:hover{background:#f5f5f5}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:#c0392b;color:#fff;border-color:#c0392b}
+.btn.primary:hover{background:#a93226}
+.btn.primary:disabled{background:#e8a09a;border-color:#e8a09a;cursor:not-allowed}
+.hidden{display:none!important}
+
+.info-rows{display:flex;flex-direction:column;gap:3px}
+.ir{display:flex;justify-content:space-between;font-size:11px}
+.ir span:first-child{color:#aaa}
+.ir span:last-child{color:#444;font-weight:500}
+
+.scope-note{font-size:11px;color:#bbb;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-logo">Vf</div>
+  <span class="hd-title">Variable Font Inspector</span>
+</div>
+
+<div class="body">
+
+  <!-- Upload -->
+  <div id="secUpload">
+    <div class="lbl">رفع ملف الفونت</div>
+    <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <span class="dz-main">اسحب ملف الفونت هنا</span>
+      <span class="dz-sub">.ttf &nbsp;·&nbsp; .otf &nbsp;·&nbsp; .woff &nbsp;·&nbsp; .woff2</span>
+    </div>
+    <input type="file" id="fi" accept=".ttf,.otf,.woff,.woff2" style="display:none"/>
+  </div>
+
+  <!-- Font card -->
+  <div id="secFont" class="hidden">
+    <div class="card">
+
+      <div class="card-head">
+        <span class="font-name" id="fName"></span>
+        <span class="badge" id="fBadge"></span>
+      </div>
+
+      <div class="info-rows" id="fInfo"></div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="lbl">Axes</div>
+        <div id="axesCont" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <div>
+        <div class="lbl">معاينة</div>
+        <div class="preview-box">
+          <input class="preview-input" id="prev" value="Kaizen Coffee"/>
+        </div>
+      </div>
+
+      <div id="secWeights" class="hidden">
+        <div class="lbl" style="margin-bottom:6px">أوزان جاهزة</div>
+        <div class="wgrid" id="wgrid"></div>
+      </div>
+
+    </div>
+    <div class="scope-note" style="margin-top:6px">يُطبَّق على كل النصوص في الشريحة الحالية</div>
+  </div>
+
+</div>
+
+<div class="status" id="status">جاهز</div>
+
+<div class="ft">
+  <button class="btn" onclick="doReset()">مسح</button>
+  <button class="btn primary" id="btnApply" onclick="doApply()" disabled>تطبيق على الشريحة</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+<script>
+/* ── state ── */
+let S = { name:'', family:'', isVar:false, axes:{}, meta:[], ff:null, url:null };
+
+/* ── Office init ── */
+Office.onReady(info => {
+  setStatus(info.host === Office.HostType.PowerPoint
+    ? 'متصل بـ PowerPoint ✓' : 'وضع المعاينة (خارج PowerPoint)', info.host === Office.HostType.PowerPoint ? 'ok' : '');
+});
+
+/* ── drag/drop ── */
+const dz = document.getElementById('dz');
+const fi = document.getElementById('fi');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); load(e.dataTransfer.files[0]); });
+fi.addEventListener('change', e => load(e.target.files[0]));
+
+/* ── load font ── */
+function load(file) {
+  if (!file) return;
+  setStatus('جاري تحليل الفونت...', 'busy');
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const font = opentype.parse(e.target.result);
+      ingest(font, file.name, e.target.result);
+    } catch(err) { setStatus('خطأ في قراءة الملف: ' + err.message, 'err'); }
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function ingest(font, fname, buf) {
+  if (S.url) URL.revokeObjectURL(S.url);
+  if (S.ff) document.fonts.delete(S.ff);
+
+  const names = font.names;
+  const displayName = (names.preferredFamily || names.fontFamily)?.en || fname.replace(/\.[^.]+$/,'');
+  const fvar = font.tables['fvar'];
+  const isVar = !!fvar && fvar.axes?.length > 0;
+
+  const fid = 'VFI_' + Date.now();
+  const blob = new Blob([buf], {type:'font/otf'});
+  const objUrl = URL.createObjectURL(blob);
+  const ff = new FontFace(fid, `url(${objUrl})`);
+  ff.load().then(f => { document.fonts.add(f); renderPreview(); })
+           .catch(() => setStatus('تحذير: تعذّر تحميل الفونت للمعاينة','err'));
+
+  const meta = isVar ? fvar.axes.map(a => ({
+    tag: a.tag,
+    label: a.name?.en || a.tag,
+    min: a.minValue, max: a.maxValue, def: a.defaultValue
+  })) : [];
+
+  const axes = {};
+  meta.forEach(a => axes[a.tag] = a.def);
+
+  S = { name: displayName, family: fid, isVar, axes, meta, ff, url: objUrl };
+  buildUI(fname);
+  setStatus(`تم تحميل "${displayName}" ✓`, 'ok');
+  document.getElementById('btnApply').disabled = false;
+}
+
+/* ── build UI ── */
+const WL = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+
+function buildUI(fname) {
+  document.getElementById('fName').textContent = S.name;
+  const b = document.getElementById('fBadge');
+  b.textContent = S.isVar ? 'Variable' : 'Static';
+  b.className = 'badge ' + (S.isVar ? 'badge-var' : 'badge-static');
+
+  document.getElementById('fInfo').innerHTML = `
+    <div class="ir"><span>النوع</span><span>${S.isVar ? 'Variable Font' : 'Static Font'}</span></div>
+    ${S.isVar ? `<div class="ir"><span>عدد الـ Axes</span><span>${S.meta.length}</span></div>` : ''}
+    <div class="ir"><span>الملف</span><span>${fname}</span></div>
+  `;
+
+  /* axes */
+  const cont = document.getElementById('axesCont');
+  cont.innerHTML = '';
+  if (!S.isVar || !S.meta.length) {
+    cont.innerHTML = '<div style="font-size:12px;color:#bbb">لا توجد axes — فونت ثابت</div>';
+  } else {
+    S.meta.forEach(ax => {
+      const d = document.createElement('div');
+      d.className = 'axis-row';
+      d.innerHTML = `
+        <div class="axis-head">
+          <span class="axis-tag">${ax.tag}</span>
+          <div class="axis-right">
+            <span class="axis-range">${ax.min} – ${ax.max}</span>
+            <span class="axis-val" id="av_${ax.tag}">${Math.round(ax.def)}</span>
+          </div>
+        </div>
+        <input type="range" min="${ax.min}" max="${ax.max}" step="1" value="${ax.def}" id="as_${ax.tag}"/>
+      `;
+      cont.appendChild(d);
+      d.querySelector(`#as_${ax.tag}`).addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        S.axes[ax.tag] = v;
+        document.getElementById(`av_${ax.tag}`).textContent = Math.round(v);
+        renderPreview();
+        syncChips(ax.tag, v);
+      });
+    });
+  }
+
+  /* weight chips */
+  const wax = S.meta.find(a => a.tag === 'wght');
+  if (wax) {
+    buildChips(wax);
+    document.getElementById('secWeights').classList.remove('hidden');
+  } else {
+    document.getElementById('secWeights').classList.add('hidden');
+  }
+
+  document.getElementById('secUpload').classList.add('hidden');
+  document.getElementById('secFont').classList.remove('hidden');
+  renderPreview();
+}
+
+function buildChips(wax) {
+  const g = document.getElementById('wgrid');
+  g.innerHTML = '';
+  [100,200,300,400,500,600,700,800,900]
+    .filter(w => w >= wax.min && w <= wax.max)
+    .forEach(w => {
+      const c = document.createElement('div');
+      const active = Math.round(S.axes['wght'] ?? wax.def) === w;
+      c.className = 'wchip' + (active ? ' on' : '');
+      c.id = 'chip_' + w;
+      c.innerHTML = `
+        <span class="wc-aa" style="font-family:'${S.family}',sans-serif;font-variation-settings:'wght' ${w}">Aa</span>
+        <span class="wc-name">${WL[w]||w}</span>
+        <span class="wc-num">${w}</span>
+      `;
+      c.onclick = () => {
+        S.axes['wght'] = w;
+        const sl = document.getElementById('as_wght');
+        const vl = document.getElementById('av_wght');
+        if (sl) { sl.value = w; vl.textContent = w; }
+        renderPreview();
+        document.querySelectorAll('.wchip').forEach(x => x.classList.remove('on'));
+        c.classList.add('on');
+      };
+      g.appendChild(c);
+    });
+}
+
+function syncChips(tag, val) {
+  if (tag !== 'wght') return;
+  const n = [100,200,300,400,500,600,700,800,900].reduce((a,b) => Math.abs(b-val)<Math.abs(a-val)?b:a);
+  document.querySelectorAll('.wchip').forEach(x => x.classList.remove('on'));
+  const c = document.getElementById('chip_'+n);
+  if (c) c.classList.add('on');
+}
+
+/* ── preview ── */
+function renderPreview() {
+  const el = document.getElementById('prev');
+  const fvs = Object.entries(S.axes).map(([k,v])=>`'${k}' ${v}`).join(', ');
+  el.style.fontFamily = `'${S.family}',sans-serif`;
+  el.style.fontVariationSettings = fvs || 'normal';
+}
+document.getElementById('prev').addEventListener('input', renderPreview);
+
+/* ── apply to PowerPoint ── */
+async function doApply() {
+  if (!S.name) return;
+  document.getElementById('btnApply').disabled = true;
+  setStatus('جاري التطبيق...', 'busy');
+
+  const pptName = resolveName();
+  const wght = S.axes['wght'] ?? 400;
+  const ital = S.axes['ital'] ?? 0;
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.getSelectedSlides();
+      slides.load('items');
+      await ctx.sync();
+
+      const targets = slides.items.length ? slides.items : await getFallbackSlide(ctx);
+
+      for (const slide of targets) {
+        slide.shapes.load('items');
+        await ctx.sync();
+        for (const shape of slide.shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('textRange');
+            await ctx.sync();
+            const tr = tf.textRange;
+            tr.font.name  = pptName;
+            tr.font.bold  = wght >= 600;
+            tr.font.italic = ital >= 0.5;
+          } catch(e) { /* shape has no text */ }
+        }
+      }
+      await ctx.sync();
+    });
+    setStatus(`✓ تم تطبيق "${pptName}" على الشريحة`, 'ok');
+  } catch(err) {
+    setStatus('خطأ: ' + err.message, 'err');
+  } finally {
+    document.getElementById('btnApply').disabled = false;
+  }
+}
+
+async function getFallbackSlide(ctx) {
+  const all = ctx.presentation.slides;
+  all.load('items');
+  await ctx.sync();
+  return all.items.slice(0,1);
+}
+
+function resolveName() {
+  const w = Math.round(S.axes['wght'] ?? 400);
+  const suffixes = {100:'Thin',200:'ExtraLight',300:'Light',400:'',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+  const nearest = [100,200,300,400,500,600,700,800,900].reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a);
+  const suf = suffixes[nearest];
+  return suf ? `${S.name} ${suf}` : S.name;
+}
+
+/* ── reset ── */
+function doReset() {
+  if (S.url) URL.revokeObjectURL(S.url);
+  if (S.ff)  document.fonts.delete(S.ff);
+  S = { name:'', family:'', isVar:false, axes:{}, meta:[], ff:null, url:null };
+  document.getElementById('secFont').classList.add('hidden');
+  document.getElementById('secUpload').classList.remove('hidden');
+  document.getElementById('btnApply').disabled = true;
+  fi.value = '';
+  setStatus('جاهز', '');
+}
+
+/* ── status ── */
+function setStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (type ? ' '+type : '');
+}
+</script>
+</body>
+</html>
